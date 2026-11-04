@@ -7,7 +7,7 @@ import {
   type DropboxConfig,
   type Entity,
   OAUTH2_FORCE_EXPIRE_MILLISECONDS,
-} from "./baseTypes";
+} from "../infra/baseTypes";
 import { FakeFs } from "./fsAll";
 import {
   bufferToArrayBuffer,
@@ -16,7 +16,7 @@ import {
   getParentFolder,
   hasEmojiInText,
   headersToRecord,
-} from "./misc";
+} from "../infra/misc";
 
 export { Dropbox } from "dropbox";
 

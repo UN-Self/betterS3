@@ -1,5 +1,5 @@
 import { base32, base64url } from "rfc4648";
-import { bufferToArrayBuffer, hexStringToTypedArray } from "./misc";
+import { bufferToArrayBuffer, hexStringToTypedArray } from "../infra/misc";
 
 const DEFAULT_ITER = 20000;
 

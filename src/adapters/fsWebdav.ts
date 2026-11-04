@@ -12,10 +12,10 @@ import type {
   // Response,
   // ResponseDataDetailed,
 } from "webdav";
-import type { Entity, WebdavConfig } from "./baseTypes";
-import { VALID_REQURL } from "./baseTypesObs";
+import type { Entity, WebdavConfig } from "../infra/baseTypes";
+import { VALID_REQURL } from "../infra/baseTypesObs";
 import { FakeFs } from "./fsAll";
-import { bufferToArrayBuffer, delay, splitFileSizeToChunkRanges } from "./misc";
+import { bufferToArrayBuffer, delay, splitFileSizeToChunkRanges } from "../infra/misc";
 
 /**
  * https://stackoverflow.com/questions/32850898/how-to-check-if-a-string-has-any-non-iso-8859-1-characters-with-javascript

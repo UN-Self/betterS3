@@ -1,4 +1,4 @@
-import type { RemotelySavePluginSettings } from "./baseTypes";
+import type { RemotelySavePluginSettings } from "../infra/baseTypes";
 import type { FakeFs } from "./fsAll";
 import { FakeFsDropbox } from "./fsDropbox";
 import { FakeFsOnedrive } from "./fsOnedrive";

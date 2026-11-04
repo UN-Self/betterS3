@@ -3,7 +3,7 @@ import {
   DEFAULT_CONTENT_TYPE,
   type Entity,
   type WebdisConfig,
-} from "./baseTypes";
+} from "../infra/baseTypes";
 import { FakeFs } from "./fsAll";
 
 export const DEFAULT_WEBDIS_CONFIG: WebdisConfig = {

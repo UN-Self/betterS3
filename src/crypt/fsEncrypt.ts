@@ -1,10 +1,10 @@
-import type { CipherMethodType, Entity } from "./baseTypes";
+import type { CipherMethodType, Entity } from "../infra/baseTypes";
 import * as openssl from "./encryptOpenSSL";
 import * as rclone from "./encryptRClone";
-import { isSpecialFolderNameToSkip, isVaildText } from "./misc";
+import { isSpecialFolderNameToSkip, isVaildText } from "../infra/misc";
 
 import cloneDeep from "lodash/cloneDeep";
-import { FakeFs } from "./fsAll";
+import { FakeFs } from "../adapters/fsAll";
 
 /**
  * quick guess, no actual decryption here

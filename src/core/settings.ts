@@ -18,47 +18,47 @@ import type {
   SUPPORTED_SERVICES_TYPE_WITH_REMOTE_BASE_DIR,
   SyncDirectionType,
   WebdavAuthType,
-} from "./baseTypes";
+} from "../infra/baseTypes";
 
 import cloneDeep from "lodash/cloneDeep";
-import { API_VER_ENSURE_REQURL_OK, VALID_REQURL } from "./baseTypesObs";
-import { messyConfigToNormal } from "./configPersist";
+import { API_VER_ENSURE_REQURL_OK, VALID_REQURL } from "../infra/baseTypesObs";
+import { messyConfigToNormal } from "../infra/configPersist";
 import {
   exportVaultProfilerResultsToFiles,
   exportVaultSyncPlansToFiles,
-} from "./debugMode";
+} from "../infra/debugMode";
 import {
   DEFAULT_DROPBOX_CONFIG,
   getAuthUrlAndVerifier as getAuthUrlAndVerifierDropbox,
   sendAuthReq as sendAuthReqDropbox,
   setConfigBySuccessfullAuthInplace,
-} from "./fsDropbox";
-import { getClient } from "./fsGetter";
+} from "../adapters/fsDropbox";
+import { getClient } from "../adapters/fsGetter";
 import {
   DEFAULT_ONEDRIVE_CONFIG,
   getAuthUrlAndVerifier as getAuthUrlAndVerifierOnedrive,
-} from "./fsOnedrive";
-import { simpleTransRemotePrefix } from "./fsS3";
-import type { TransItemType } from "./i18n";
+} from "../adapters/fsOnedrive";
+import { simpleTransRemotePrefix } from "../adapters/fsS3";
+import type { TransItemType } from "../infra/i18n";
 import {
   exportQrCodeUri,
   importQrCodeUri,
   parseUriByHand,
-} from "./importExport";
+} from "../infra/importExport";
 import {
   clearAllPrevSyncRecordByVault,
   clearAllSyncPlanRecords,
   destroyDBs,
   upsertLastFailedSyncTimeByVault,
   upsertLastSuccessSyncTimeByVault,
-} from "./localdb";
-import type RemotelySavePlugin from "./main"; // unavoidable
+} from "../infra/localdb";
+import type RemotelySavePlugin from "../main"; // unavoidable
 import {
   changeMobileStatusBar,
   checkHasSpecialCharForDir,
   stringToFragment,
-} from "./misc";
-import { DEFAULT_PROFILER_CONFIG } from "./profiler";
+} from "../infra/misc";
+import { DEFAULT_PROFILER_CONFIG } from "../infra/profiler";
 
 class PasswordModal extends Modal {
   plugin: RemotelySavePlugin;

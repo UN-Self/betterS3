@@ -1,8 +1,8 @@
 import { type App, Modal } from "obsidian";
-import type { TransItemType } from "./i18n";
-import type RemotelySavePlugin from "./main"; // unavoidable
+import type { TransItemType } from "../infra/i18n";
+import type RemotelySavePlugin from "../main"; // unavoidable
 
-import { stringToFragment } from "./misc";
+import { stringToFragment } from "../infra/misc";
 
 export class SyncAlgoV3Modal extends Modal {
   agree: boolean;

@@ -1,7 +1,7 @@
 import Mustache from "mustache";
 import { moment } from "obsidian";
 
-import { LANGS as LANGS_BASIC } from "./langs";
+import { LANGS as LANGS_BASIC } from "../langs";
 
 const LANGS = LANGS_BASIC;
 

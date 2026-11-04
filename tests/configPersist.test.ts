@@ -1,7 +1,7 @@
 import { strict as assert } from "assert";
 
-import type { RemotelySavePluginSettings } from "../src/baseTypes";
-import { messyConfigToNormal, normalConfigToMessy } from "../src/configPersist";
+import type { RemotelySavePluginSettings } from "../src/infra/baseTypes";
+import { messyConfigToNormal, normalConfigToMessy } from "../src/infra/configPersist";
 
 const DEFAULT_SETTINGS: RemotelySavePluginSettings = {
   s3: {

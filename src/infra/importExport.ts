@@ -7,7 +7,7 @@ import {
   type RemotelySavePluginSettings,
   type UriParams,
 } from "./baseTypes";
-import { getShrinkedSettings as getShrinkedSettingsOnedrive } from "./fsOnedrive";
+import { getShrinkedSettings as getShrinkedSettingsOnedrive } from "../adapters/fsOnedrive";
 
 export const exportQrCodeUri = async (
   settings: RemotelySavePluginSettings,

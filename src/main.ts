@@ -19,36 +19,36 @@ import {
 import type {
   RemotelySavePluginSettings,
   SyncTriggerSourceType,
-} from "./baseTypes";
+} from "./infra/baseTypes";
 import {
   COMMAND_CALLBACK,
   COMMAND_CALLBACK_DROPBOX,
   COMMAND_CALLBACK_ONEDRIVE,
   COMMAND_URI,
-} from "./baseTypes";
-import { API_VER_ENSURE_REQURL_OK } from "./baseTypesObs";
-import { messyConfigToNormal, normalConfigToMessy } from "./configPersist";
-import { exportVaultSyncPlansToFiles } from "./debugMode";
+} from "./infra/baseTypes";
+import { API_VER_ENSURE_REQURL_OK } from "./infra/baseTypesObs";
+import { messyConfigToNormal, normalConfigToMessy } from "./infra/configPersist";
+import { exportVaultSyncPlansToFiles } from "./infra/debugMode";
 import {
   DEFAULT_DROPBOX_CONFIG,
   sendAuthReq as sendAuthReqDropbox,
   setConfigBySuccessfullAuthInplace as setConfigBySuccessfullAuthInplaceDropbox,
-} from "./fsDropbox";
-import { FakeFsEncrypt } from "./fsEncrypt";
-import { getClient } from "./fsGetter";
-import { FakeFsLocal } from "./fsLocal";
+} from "./adapters/fsDropbox";
+import { FakeFsEncrypt } from "./crypt/fsEncrypt";
+import { getClient } from "./adapters/fsGetter";
+import { FakeFsLocal } from "./adapters/fsLocal";
 import {
   type AccessCodeResponseSuccessfulType as AccessCodeResponseSuccessfulTypeOnedrive,
   DEFAULT_ONEDRIVE_CONFIG,
   sendAuthReq as sendAuthReqOnedrive,
   setConfigBySuccessfullAuthInplace as setConfigBySuccessfullAuthInplaceOnedrive,
-} from "./fsOnedrive";
-import { DEFAULT_S3_CONFIG } from "./fsS3";
-import { DEFAULT_WEBDAV_CONFIG } from "./fsWebdav";
-import { DEFAULT_WEBDIS_CONFIG } from "./fsWebdis";
-import { I18n } from "./i18n";
-import type { LangTypeAndAuto, TransItemType } from "./i18n";
-import { importQrCodeUri } from "./importExport";
+} from "./adapters/fsOnedrive";
+import { DEFAULT_S3_CONFIG } from "./adapters/fsS3";
+import { DEFAULT_WEBDAV_CONFIG } from "./adapters/fsWebdav";
+import { DEFAULT_WEBDIS_CONFIG } from "./adapters/fsWebdis";
+import { I18n } from "./infra/i18n";
+import type { LangTypeAndAuto, TransItemType } from "./infra/i18n";
+import { importQrCodeUri } from "./infra/importExport";
 import {
   type InternalDBs,
   clearAllLoggerOutputRecords,
@@ -59,12 +59,12 @@ import {
   upsertLastFailedSyncTimeByVault,
   upsertLastSuccessSyncTimeByVault,
   upsertPluginVersionByVault,
-} from "./localdb";
-import { changeMobileStatusBar } from "./misc";
-import { DEFAULT_PROFILER_CONFIG, Profiler } from "./profiler";
-import { RemotelySaveSettingTab } from "./settings";
-import { syncer } from "./sync";
-import { SyncAlgoV3Modal } from "./syncAlgoV3Notice";
+} from "./infra/localdb";
+import { changeMobileStatusBar } from "./infra/misc";
+import { DEFAULT_PROFILER_CONFIG, Profiler } from "./infra/profiler";
+import { RemotelySaveSettingTab } from "./core/settings";
+import { syncer } from "./core/sync";
+import { SyncAlgoV3Modal } from "./core/syncAlgoV3Notice";
 
 const DEFAULT_SETTINGS: RemotelySavePluginSettings = {
   s3: DEFAULT_S3_CONFIG,

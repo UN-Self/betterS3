@@ -16,10 +16,10 @@ import {
   ONEDRIVE_AUTHORITY,
   ONEDRIVE_CLIENT_ID,
   type OnedriveConfig,
-} from "./baseTypes";
-import { VALID_REQURL } from "./baseTypesObs";
+} from "../infra/baseTypes";
+import { VALID_REQURL } from "../infra/baseTypesObs";
 import { FakeFs } from "./fsAll";
-import { bufferToArrayBuffer } from "./misc";
+import { bufferToArrayBuffer } from "../infra/misc";
 
 const SCOPES = ["User.Read", "Files.ReadWrite.AppFolder", "offline_access"];
 const REDIRECT_URI = `obsidian://${COMMAND_CALLBACK_ONEDRIVE}`;

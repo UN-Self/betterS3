@@ -3,7 +3,7 @@ import {
   getFileRenameForDup,
   threeWayMerge,
   twoWayMerge,
-} from "../src/conflictLogic";
+} from "../src/core/conflictLogic";
 
 describe("New name is generated", () => {
   it("should throw for empty file", async () => {

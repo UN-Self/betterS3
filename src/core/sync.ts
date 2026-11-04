@@ -11,11 +11,11 @@ import type {
   SUPPORTED_SERVICES_TYPE,
   SyncDirectionType,
   SyncTriggerSourceType,
-} from "./baseTypes";
+} from "../infra/baseTypes";
 import { isMergable, mergeFile, tryDuplicateFile } from "./conflictLogic";
-import { copyFile, copyFileOrFolder, copyFolder } from "./copyLogic";
-import type { FakeFs } from "./fsAll";
-import type { FakeFsEncrypt } from "./fsEncrypt";
+import { copyFile, copyFileOrFolder, copyFolder } from "../infra/copyLogic";
+import type { FakeFs } from "../adapters/fsAll";
+import type { FakeFsEncrypt } from "../crypt/fsEncrypt";
 import {
   type InternalDBs,
   clearFileContentHistoryByVaultAndProfile,
@@ -25,11 +25,11 @@ import {
   insertSyncPlanRecordByVault,
   upsertFileContentHistoryByVaultAndProfile,
   upsertPrevSyncRecordByVaultAndProfile,
-} from "./localdb";
+} from "../infra/localdb";
 import {
   DEFAULT_FILE_NAME_FOR_METADATAONREMOTE,
   DEFAULT_FILE_NAME_FOR_METADATAONREMOTE2,
-} from "./metadataOnRemote";
+} from "../infra/metadataOnRemote";
 import {
   atWhichLevel,
   checkValidName,
@@ -39,8 +39,8 @@ import {
   isSpecialFolderNameToSkip,
   roughSizeOfObject,
   unixTimeToStr,
-} from "./misc";
-import type { Profiler } from "./profiler";
+} from "../infra/misc";
+import type { Profiler } from "../infra/profiler";
 
 const copyEntityAndFixTimeFormat = (
   src: Entity,

@@ -1,10 +1,10 @@
-import { DEFAULT_DEBUG_FOLDER, type Entity } from "./baseTypes";
+import { DEFAULT_DEBUG_FOLDER, type Entity } from "../infra/baseTypes";
 import { FakeFs } from "./fsAll";
 
 import { TFile, TFolder, type Vault } from "obsidian";
-import { mkdirpInVault, statFix, unixTimeToStr } from "./misc";
-import { listFilesInObsFolder } from "./obsFolderLister";
-import type { Profiler } from "./profiler";
+import { mkdirpInVault, statFix, unixTimeToStr } from "../infra/misc";
+import { listFilesInObsFolder } from "../infra/obsFolderLister";
+import type { Profiler } from "../infra/profiler";
 
 export class FakeFsLocal extends FakeFs {
   vault: Vault;

@@ -27,11 +27,11 @@ import AggregateError from "aggregate-error";
 import * as mime from "mime-types";
 import { Platform, type RequestUrlParam, requestUrl } from "obsidian";
 import PQueue from "p-queue";
-import { DEFAULT_CONTENT_TYPE, type S3Config } from "./baseTypes";
-import { VALID_REQURL } from "./baseTypesObs";
-import { bufferToArrayBuffer, getFolderLevels } from "./misc";
+import { DEFAULT_CONTENT_TYPE, type S3Config } from "../infra/baseTypes";
+import { VALID_REQURL } from "../infra/baseTypesObs";
+import { bufferToArrayBuffer, getFolderLevels } from "../infra/misc";
 
-import type { Entity } from "./baseTypes";
+import type { Entity } from "../infra/baseTypes";
 import { FakeFs } from "./fsAll";
 
 ////////////////////////////////////////////////////////////////////////////////

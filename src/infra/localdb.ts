@@ -8,7 +8,7 @@ import { nanoid } from "nanoid";
 
 import type { Entity, SUPPORTED_SERVICES_TYPE } from "./baseTypes";
 import { unixTimeToStr } from "./misc";
-import type { SyncPlanType } from "./sync";
+import type { SyncPlanType } from "../core/sync";
 
 const DB_VERSION_NUMBER_IN_HISTORY = [20211114, 20220108, 20220326, 20240220];
 export const DEFAULT_DB_VERSION_NUMBER: number = 20240220;

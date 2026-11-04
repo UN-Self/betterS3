@@ -9,8 +9,8 @@ import {
   encryptStringToBase64url,
   getSizeFromEncToOrig,
   getSizeFromOrigToEnc,
-} from "../src/encryptOpenSSL";
-import { base64ToBase64url, bufferToArrayBuffer } from "../src/misc";
+} from "../src/crypt/encryptOpenSSL";
+import { base64ToBase64url, bufferToArrayBuffer } from "../src/infra/misc";
 
 describe("Encryption OpenSSL tests", () => {
   beforeEach(() => {
