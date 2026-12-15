@@ -189,7 +189,7 @@
   "settings_s3_urlstyle": "S3 URL style",
   "settings_s3_urlstyle_desc": "是否对 S3 对象强制使用 path style URL（例如使用 https://s3.amazonaws.com/*/ 而不是 https://*.s3.amazonaws.com/）。",
   "settings_s3_reverse_proxy_no_sign_url": "S3 反向代理（不签名）地址（实验性质）",
-  "settings_s3_reverse_proxy_no_sign_url_desc": "不会参与到签名的 S3 反向代理地址。如果您有一个反向代理，但是不想修改原始鉴权签名，这里就可以填写。没有 http(s):// 前缀。如果您不知道这是什么，留空即可。",
+  "settings_s3_reverse_proxy_no_sign_url_desc": "同一 S3 的另一个连接地址（例如内网/Tailscale 的 IP:端口），可带 http(s):// 前缀（不写协议则沿用端点的协议）。请求的签名与连接都使用此地址；公开链接仍按端点拼接。不需要则留空。",
   "settings_s3_generatefolderobject": "是否生成文件夹 Object",
   "settings_s3_generatefolderobject_desc": "S3 不存在“真正”的文件夹。如果您设置了“生成”（或用了旧版本），那么插件会上传 0 字节的以“/”结尾的 Object 来代表文件夹。新版本插件会默认跳过生成这种文件夹 Object。",
   "settings_s3_generatefolderobject_notgenerate": "不生成（默认）",
@@ -375,5 +375,18 @@
   "syncalgov3_checkbox_requiremultidevupdate": "我理解，我需要在所有设备上都更新此插件使之正常运行。",
   "syncalgov3_button_agree": "同意",
   "syncalgov3_button_disagree": "不同意",
-  "menu_check_file_stat": "查看文件属性"
+  "menu_check_file_stat": "查看文件属性",
+  "settings_pasteupload": "粘贴媒体上传",
+  "settings_pasteupload_enable": "启用粘贴媒体上传",
+  "settings_pasteupload_enable_desc": "粘贴媒体文件时：保存到库根目录的资源文件夹并重命名，立即插入云端链接 ![](URL)，后台上传。仅支持 S3 兼容存储；与端到端加密密码互斥；默认关闭。",
+  "settings_pasteupload_folder": "资源文件夹名",
+  "settings_pasteupload_folder_desc": "位于当前文稿同目录下，用于存放粘贴的媒体文件。默认 assets。",
+  "settings_pasteupload_rename": "重命名规则",
+  "settings_pasteupload_rename_desc": "粘贴的媒体文件落盘时使用的文件名规则。默认时间戳（格式 YYYYMMDDHHmmssSSS）。",
+  "settings_pasteupload_rename_timestamp": "时间戳（默认）",
+  "settings_pasteupload_rename_original": "保留原文件名",
+  "settings_pasteupload_rename_original_random": "原文件名+短随机串",
+  "pasteupload_failed": "粘贴媒体上传失败，已保留本地文件",
+  "pasteupload_queue_unfinished": "粘贴媒体上传：插件卸载时仍有未完成的上传任务，文件已保留在本地",
+  "settings_s3_endpoint_desc": "公开的 S3 服务地址，例如 <code>https://s3.example.com</code>。签名按此地址计算，粘贴媒体的公开链接也以它为基底。"
 }

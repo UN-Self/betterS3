@@ -110,3 +110,8 @@ module.exports = {
     minimizer: [new TerserPlugin({ extractComments: false })],
   },
 };
+
+// Explicit publicPath: Obsidian loads plugins via require() without
+// document.currentScript, so webpack 5's "auto" publicPath throws
+// "Automatic publicPath is not supported in this browser".
+module.exports.output.publicPath = "inline";

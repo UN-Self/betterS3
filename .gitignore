@@ -21,3 +21,6 @@ logs.txt
 # hidden files
 .*
 build/
+
+# local test vault (contains secrets in data.json)
+test-notes/

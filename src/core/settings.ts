@@ -13,6 +13,7 @@ import type {
   CipherMethodType,
   ConflictActionType,
   EmptyFolderCleanType,
+  PasteUploadRenameRuleType,
   QRExportType,
   SUPPORTED_SERVICES_TYPE,
   SUPPORTED_SERVICES_TYPE_WITH_REMOTE_BASE_DIR,
@@ -64,16 +65,19 @@ class PasswordModal extends Modal {
   plugin: RemotelySavePlugin;
   newPassword: string;
   encryptionMethodSetting: Setting;
+  onPasswordChanged?: () => void;
   constructor(
     app: App,
     plugin: RemotelySavePlugin,
     newPassword: string,
-    encryptionMethodSetting: Setting
+    encryptionMethodSetting: Setting,
+    onPasswordChanged?: () => void
   ) {
     super(app);
     this.plugin = plugin;
     this.newPassword = newPassword;
     this.encryptionMethodSetting = encryptionMethodSetting;
+    this.onPasswordChanged = onPasswordChanged;
   }
 
   onOpen() {
@@ -126,6 +130,8 @@ class PasswordModal extends Modal {
               "settings-encryption-method-hide"
             );
           }
+          // paste upload is mutually exclusive with encryption
+          this.onPasswordChanged?.();
 
           await this.plugin.saveSettings();
           new Notice(t("modal_password_notice"));
@@ -891,7 +897,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
 
     new Setting(s3Div)
       .setName(t("settings_s3_endpoint"))
-      .setDesc(t("settings_s3_endpoint"))
+      .setDesc(t("settings_s3_endpoint_desc"))
       .addText((text) =>
         text
           .setPlaceholder("")
@@ -1120,6 +1126,10 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         button.setButtonText(t("settings_checkonnectivity_button"));
         button.onClick(async () => {
           new Notice(t("settings_checkonnectivity_checking"));
+          // one request is enough: when a reverse proxy is set, the client
+          // routes this very request through the proxy host (signature kept),
+          // so success proves both the endpoint credentials and the proxy
+          // path work; no extra hand-rolled probe needed
           const client = getClient(
             this.plugin.settings,
             this.app.vault.getName(),
@@ -1830,8 +1840,87 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
       });
 
     //////////////////////////////////////////////////
-    // below for general chooser (part 2/2)
+    // below for paste media upload
     //////////////////////////////////////////////////
+
+    const pasteUploadDiv = containerEl.createEl("div", {
+      cls: "pasteupload-hide",
+    });
+    // mutually exclusive with E2E encryption: an encrypted upload cannot
+    // have a publicly accessible URL, so hide the whole section while a
+    // password is set (breaking change, by design)
+    const syncPasteUploadDivVisibility = () => {
+      pasteUploadDiv.toggleClass(
+        "pasteupload-hide",
+        this.plugin.settings.serviceType !== "s3" ||
+          (this.plugin.settings.password ?? "") !== ""
+      );
+    };
+    syncPasteUploadDivVisibility();
+    pasteUploadDiv.createEl("h2", { text: t("settings_pasteupload") });
+
+    new Setting(pasteUploadDiv)
+      .setName(t("settings_pasteupload_enable"))
+      .setDesc(t("settings_pasteupload_enable_desc"))
+      .addToggle((toggle) => {
+        toggle
+          .setValue(this.plugin.settings.pasteUpload?.enable ?? false)
+          .onChange(async (value) => {
+            this.plugin.settings.pasteUpload = {
+              ...(this.plugin.settings.pasteUpload ?? {
+                assetFolderName: "assets",
+                renameRule: "timestamp",
+              }),
+              enable: value,
+            };
+            await this.plugin.saveSettings();
+          });
+      });
+
+    new Setting(pasteUploadDiv)
+      .setName(t("settings_pasteupload_folder"))
+      .setDesc(t("settings_pasteupload_folder_desc"))
+      .addText((text) =>
+        text
+          .setPlaceholder("assets")
+          .setValue(
+            this.plugin.settings.pasteUpload?.assetFolderName ?? "assets"
+          )
+          .onChange(async (value) => {
+            this.plugin.settings.pasteUpload = {
+              ...(this.plugin.settings.pasteUpload ?? {
+                enable: false,
+                renameRule: "timestamp",
+              }),
+              assetFolderName: value.trim(),
+            };
+            await this.plugin.saveSettings();
+          })
+      );
+
+    new Setting(pasteUploadDiv)
+      .setName(t("settings_pasteupload_rename"))
+      .setDesc(t("settings_pasteupload_rename_desc"))
+      .addDropdown((dropdown) => {
+        dropdown
+          .addOption("timestamp", t("settings_pasteupload_rename_timestamp"))
+          .addOption("original", t("settings_pasteupload_rename_original"))
+          .addOption(
+            "original_random",
+            t("settings_pasteupload_rename_original_random")
+          )
+          .setValue(this.plugin.settings.pasteUpload?.renameRule ?? "timestamp")
+          .onChange(async (value) => {
+            this.plugin.settings.pasteUpload = {
+              ...(this.plugin.settings.pasteUpload ?? {
+                enable: false,
+                assetFolderName: "assets",
+              }),
+              renameRule: value as PasteUploadRenameRuleType,
+            };
+            await this.plugin.saveSettings();
+          });
+      });
 
     // we need to create chooser
     // after all service-div-s being created
@@ -1869,6 +1958,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
               "webdis-hide",
               this.plugin.settings.serviceType !== "webdis"
             );
+            syncPasteUploadDivVisibility();
 
             await this.plugin.saveSettings();
           });
@@ -1904,7 +1994,8 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
             this.app,
             this.plugin,
             newPassword,
-            encryptionMethodSetting
+            encryptionMethodSetting,
+            syncPasteUploadDivVisibility
           ).open();
         });
       });

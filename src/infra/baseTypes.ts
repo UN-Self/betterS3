@@ -172,6 +172,8 @@ export interface RemotelySavePluginSettings {
 
   profiler?: ProfilerConfig;
 
+  pasteUpload?: PasteUploadConfig;
+
   /**
    * @deprecated
    */
@@ -192,6 +194,27 @@ export interface RemotelySavePluginSettings {
    */
   howToCleanEmptyFolder?: EmptyFolderCleanType;
 }
+
+export type PasteUploadRenameRuleType =
+  | "timestamp"
+  | "original"
+  | "original_random";
+
+/**
+ * Paste media files: save locally + upload to S3 + replace with remote URL.
+ */
+export interface PasteUploadConfig {
+  enable: boolean;
+  /** folder (inside the note's dir) to save pasted media, e.g. "assets" */
+  assetFolderName: string;
+  renameRule: PasteUploadRenameRuleType;
+}
+
+export const DEFAULT_PASTE_UPLOAD_CONFIG: PasteUploadConfig = {
+  enable: false,
+  assetFolderName: "assets",
+  renameRule: "timestamp",
+};
 
 export const COMMAND_URI = "remotely-save";
 export const COMMAND_CALLBACK = "remotely-save-cb";

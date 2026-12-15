@@ -6,11 +6,15 @@ import { FileText, RefreshCcw, RotateCcw, createElement } from "lucide";
 import {
   Events,
   FileSystemAdapter,
+  type Editor,
+  type MarkdownFileInfo,
+  type MarkdownView,
   type Modal,
   Notice,
   Platform,
   Plugin,
   type Setting,
+  TFile,
   TFolder,
   addIcon,
   requireApiVersion,
@@ -60,6 +64,12 @@ import {
   upsertLastSuccessSyncTimeByVault,
   upsertPluginVersionByVault,
 } from "./infra/localdb";
+import {
+  DEFAULT_PASTE_UPLOAD_CONFIG,
+  type PasteUploadConfig,
+  type PasteUploadRenameRuleType,
+  type S3Config,
+} from "./infra/baseTypes";
 import { changeMobileStatusBar } from "./infra/misc";
 import { DEFAULT_PROFILER_CONFIG, Profiler } from "./infra/profiler";
 import { RemotelySaveSettingTab } from "./core/settings";
@@ -100,7 +110,82 @@ const DEFAULT_SETTINGS: RemotelySavePluginSettings = {
   enableMobileStatusBar: false,
   encryptionMethod: "unknown",
   profiler: DEFAULT_PROFILER_CONFIG,
+  pasteUpload: DEFAULT_PASTE_UPLOAD_CONFIG,
 };
+
+const MEDIA_EXTS = new Set([
+  "png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "avif", "heic", "heif",
+  "mp4", "webm", "mkv", "mov", "avi",
+  "mp3", "wav", "ogg", "m4a", "flac", "aac", "opus",
+]);
+
+const getExtLower = (filename: string) => {
+  const idx = filename.lastIndexOf(".");
+  return idx === -1 ? "" : filename.slice(idx + 1).toLowerCase();
+};
+
+const generateNewFilename = (
+  originalName: string,
+  rule: PasteUploadRenameRuleType
+) => {
+  const ext = getExtLower(originalName);
+  const base =
+    ext === ""
+      ? originalName
+      : originalName.slice(0, originalName.length - ext.length - 1);
+  const safeBase =
+    base
+      .replace(/[\\/:*?"<>|#^\[\]]/g, "_")
+      .trim()
+      .replace(/\s+/g, "_") || "paste";
+  if (rule === "timestamp") {
+    const d = new Date();
+    const p = (n: number, w = 2) => String(n).padStart(w, "0");
+    const ts = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(
+      d.getDate()
+    )}${p(d.getHours())}${p(d.getMinutes())}${p(
+      d.getSeconds()
+    )}${p(d.getMilliseconds(), 3)}`;
+    return `${ts}.${ext}`;
+  }
+  if (rule === "original_random") {
+    return `${safeBase}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  }
+  return `${safeBase}.${ext}`;
+};
+
+/**
+ * Build the publicly accessible URL for an uploaded object.
+ * The remote key follows the same layout as the sync algorithm
+ * (`<remotePrefix>/...`), so the URL points into the same bucket with
+ * the same structure as the notes.
+ *
+ * The public URL is inferred from the endpoint, which holds the public
+ * identity (e.g. https://s3.example.com). The reverse proxy setting is
+ * connection-only (an alternate address to reach the same S3) and is
+ * deliberately not used here.
+ */
+const getPublicUrlOfRemoteKey = (
+  remoteKey: string,
+  s3Config: S3Config
+) => {
+  const prefix = (s3Config.remotePrefix ?? "").replace(/^\/+|\/+$/g, "");
+  const key = prefix === "" ? remoteKey : `${prefix}/${remoteKey}`;
+
+  const endpoint = s3Config.s3Endpoint.replace(/\/+$/, "");
+  const bucket = s3Config.s3BucketName;
+  if (s3Config.forcePathStyle) {
+    return `${endpoint}/${bucket}/${key}`;
+  }
+  const host = endpoint.replace(/^https?:\/\//, "");
+  return `https://${bucket}.${host}/${key}`;
+};
+
+interface PasteUploadTask {
+  /** vault-relative local path; doubles as the remote object key */
+  localPath: string;
+  buf: ArrayBuffer;
+}
 
 interface OAuth2Info {
   verifier?: string;
@@ -176,6 +261,165 @@ export default class RemotelySavePlugin extends Plugin {
   debugServerTemp?: string;
   syncEvent?: Events;
   appContainerObserver?: MutationObserver;
+
+  /**
+   * Handle pasted media files: save locally (renamed) into the asset folder
+   * next to the current note and insert the final remote URL immediately.
+   * The filename (and therefore the URL) is fully determined at paste time,
+   * so the editor is never blocked: actual uploads are enqueued and run in
+   * the background with the same S3 channel and the user-configured
+   * concurrency as the sync flow.
+   */
+  async handlePasteFileUpload(
+    evt: ClipboardEvent,
+    editor: Editor,
+    markdownView: MarkdownView | MarkdownFileInfo
+  ) {
+    if (evt.defaultPrevented) {
+      return;
+    }
+    const cfg: PasteUploadConfig | undefined = this.settings.pasteUpload;
+    if (cfg === undefined || !cfg.enable) {
+      return;
+    }
+    if (this.settings.serviceType !== "s3") {
+      return;
+    }
+
+    const clipboardFiles = Array.from(evt.clipboardData?.files ?? []);
+    const mediaFiles = clipboardFiles.filter((f) =>
+      MEDIA_EXTS.has(getExtLower(f.name))
+    );
+    const noteFile = markdownView.file;
+    if (
+      mediaFiles.length === 0 ||
+      noteFile === null ||
+      noteFile === undefined
+    ) {
+      return;
+    }
+
+    evt.preventDefault();
+
+    const assetFolderName =
+      cfg.assetFolderName.trim().replace(/^\/+|\/+$/g, "") || "assets";
+    // the asset folder is always anchored at the vault root: notes reference
+    // remote URLs, so where the note lives (and moves) is irrelevant to the
+    // local asset copies, and one global folder keeps the layout stable
+    const assetFolderPath = assetFolderName;
+
+    if (!(this.app.vault.getAbstractFileByPath(assetFolderPath) instanceof TFolder)) {
+      try {
+        await this.app.vault.createFolder(assetFolderPath);
+      } catch (e) {
+        // already exists (or created concurrently), keep going
+        console.warn(e);
+      }
+    }
+
+    // fast path only: local save + link insertion, no remote calls here
+    const tasks: PasteUploadTask[] = [];
+    for (const mediaFile of mediaFiles) {
+      try {
+        const newName = generateNewFilename(
+          mediaFile.name,
+          cfg.renameRule ?? "timestamp"
+        );
+        const localPath = `${assetFolderPath}/${newName}`;
+        const buf = await mediaFile.arrayBuffer();
+        const existed = this.app.vault.getAbstractFileByPath(localPath);
+        if (existed instanceof TFile) {
+          await this.app.vault.modifyBinary(existed, buf);
+        } else {
+          await this.app.vault.createBinary(localPath, buf);
+        }
+
+        // the remote key equals the vault-relative path (the adapter adds
+        // the prefix), so the final URL is deterministic before uploading
+        const url = getPublicUrlOfRemoteKey(
+          localPath,
+          this.settings.s3
+        );
+        const linkText = `![](${url})`;
+        editor.replaceSelection(linkText);
+        tasks.push({ localPath, buf });
+      } catch (e) {
+        console.error(e);
+        new Notice(`${this.i18n.t("pasteupload_failed")}: ${String(e)}`);
+      }
+    }
+    if (tasks.length > 0) {
+      this.enqueuePasteUploadTasks(tasks);
+    }
+  }
+
+  /** Background upload queue for pasted media; no editor blocking. */
+  pasteUploadQueue: PasteUploadTask[] = [];
+  pasteUploadWorkerCount = 0;
+
+  enqueuePasteUploadTasks(tasks: PasteUploadTask[]) {
+    this.pasteUploadQueue.push(...tasks);
+    // reuse the user-configured file-level concurrency from the sync settings
+    const maxConcurrency = this.settings.concurrency ?? 5;
+    while (
+      this.pasteUploadWorkerCount < maxConcurrency &&
+      this.pasteUploadQueue.length > 0
+    ) {
+      this.pasteUploadWorkerCount++;
+      void this.processPasteUploadQueue();
+    }
+  }
+
+  private async processPasteUploadQueue() {
+    try {
+      // one client per worker drain keeps config changes effective
+      const fsRemote = getClient(
+        this.settings,
+        this.app.vault.getName(),
+        async () => await this.saveSettings()
+      );
+      const fsUpload = new FakeFsEncrypt(fsRemote, "", "unknown");
+      let clientReady = true;
+      try {
+        // the encrypt wrapper requires building the key cache map
+        // (a remote file listing) before any write, same as the sync flow
+        await fsUpload.walkPartial();
+      } catch (e) {
+        console.error(e);
+        clientReady = false;
+      }
+
+      while (this.pasteUploadQueue.length > 0) {
+        const task = this.pasteUploadQueue.shift();
+        if (task === undefined) {
+          break;
+        }
+        if (!clientReady) {
+          await this.failPasteUploadTask(
+            task,
+            new Error("remote client unavailable")
+          );
+          continue;
+        }
+        try {
+          const now = Date.now();
+          await fsUpload.writeFile(task.localPath, task.buf, now, now);
+        } catch (e) {
+          console.error(e);
+          await this.failPasteUploadTask(task, e);
+        }
+      }
+    } finally {
+      this.pasteUploadWorkerCount--;
+    }
+  }
+
+  private async failPasteUploadTask(task: PasteUploadTask, e: unknown) {
+    // keep the remote link as-is: the local file stays in the asset folder,
+    // so the regular sync flow will push it to the remote in a later cycle
+    // and the same link will become reachable; only notify the user
+    new Notice(`${this.i18n.t("pasteupload_failed")}: ${String(e)}`);
+  }
 
   async syncRun(triggerSource: SyncTriggerSourceType = "manual") {
     let profiler: Profiler | undefined = undefined;
@@ -855,6 +1099,19 @@ export default class RemotelySavePlugin extends Plugin {
 
     this.addSettingTab(new RemotelySaveSettingTab(this.app, this));
 
+    this.registerEvent(
+      this.app.workspace.on(
+        "editor-paste",
+        async (
+          evt: ClipboardEvent,
+          editor: Editor,
+          markdownView: MarkdownView | MarkdownFileInfo
+        ) => {
+          await this.handlePasteFileUpload(evt, editor, markdownView);
+        }
+      )
+    );
+
     // this.registerDomEvent(document, "click", (evt: MouseEvent) => {
     //   console.info("click", evt);
     // });
@@ -879,6 +1136,13 @@ export default class RemotelySavePlugin extends Plugin {
   }
 
   async onunload() {
+    if (this.pasteUploadQueue.length > 0) {
+      const n = this.pasteUploadQueue.length;
+      this.pasteUploadQueue = [];
+      new Notice(
+        `${this.i18n.t("pasteupload_queue_unfinished")} (${n})`
+      );
+    }
     console.info(`unloading plugin ${this.manifest.id}`);
     this.syncRibbon = undefined;
     if (this.appContainerObserver !== undefined) {

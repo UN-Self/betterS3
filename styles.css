@@ -31,6 +31,9 @@
 .s3-hide {
   display: none;
 }
+.pasteupload-hide {
+  display: none;
+}
 
 .dropbox-disclaimer {
   font-weight: bold;

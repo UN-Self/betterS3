@@ -82,8 +82,21 @@ class ObsHttpHandler extends FetchHttpHandler {
       this.reverseProxyNoSignUrl !== undefined &&
       this.reverseProxyNoSignUrl !== ""
     ) {
+      // the reverse proxy is only a connection target (an alternate address
+      // of the same S3, e.g. a Tailscale IP:port). The signed Host header
+      // still comes from the endpoint, so it stays untouched here.
+      // Accept an optional http(s):// scheme; a bare host keeps the
+      // original protocol. The proxy's own port is kept when present,
+      // otherwise the endpoint port is dropped (bare domains use 80/443).
+      const proxy = this.reverseProxyNoSignUrl.trim();
+      const hasScheme = /^https?:\/\//i.test(proxy);
+      const proxyUrl = new URL(hasScheme ? proxy : `http://${proxy}`);
       const urlObj = new URL(url);
-      urlObj.host = this.reverseProxyNoSignUrl;
+      urlObj.hostname = proxyUrl.hostname;
+      urlObj.port = proxyUrl.port;
+      if (hasScheme) {
+        urlObj.protocol = proxyUrl.protocol;
+      }
       url = urlObj.href;
     }
     const body =
@@ -224,6 +237,21 @@ const getS3Client = (s3Config: S3Config) => {
   let endpoint = s3Config.s3Endpoint;
   if (!(endpoint.startsWith("http://") || endpoint.startsWith("https://"))) {
     endpoint = `https://${endpoint}`;
+  }
+
+  // The reverse proxy is a connection target (e.g. a Tailscale IP:port) for
+  // the same S3. Requests are both signed and sent against it, because
+  // requestUrl derives the Host header from the request URL — signing against
+  // the endpoint host while connecting elsewhere would fail signature checks.
+  // The endpoint still serves as the public identity (e.g. public links).
+  const proxy = (s3Config.reverseProxyNoSignUrl ?? "").trim();
+  if (proxy !== "") {
+    endpoint =
+      proxy.startsWith("http://") || proxy.startsWith("https://")
+        ? proxy
+        : `${
+            s3Config.s3Endpoint.startsWith("http://") ? "http://" : "https://"
+          }${proxy}`;
   }
 
   let s3Client: S3Client;

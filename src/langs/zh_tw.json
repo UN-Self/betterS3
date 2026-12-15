@@ -188,7 +188,7 @@
   "settings_s3_urlstyle": "S3 URL style",
   "settings_s3_urlstyle_desc": "是否對 S3 物件強制使用 path style URL（例如使用 https://s3.amazonaws.com/*/ 而不是 https://*.s3.amazonaws.com/）。",
   "settings_s3_reverse_proxy_no_sign_url": "S3 反向代理（不簽名）地址（實驗性質）",
-  "settings_s3_reverse_proxy_no_sign_url_desc": "不會參與到簽名的 S3 反向代理地址。如果您有一個反向代理，但是不想修改原始鑑權簽名，這裡就可以填寫。沒有 http(s):// 字首。如果您不知道這是什麼，留空即可。",
+  "settings_s3_reverse_proxy_no_sign_url_desc": "同一 S3 的另一個連線位址（例如內網/Tailscale 的 IP:連接埠），可帶 http(s):// 前綴（不寫協定則沿用端點的協定）。請求的簽名與連線都使用此位址；公開連結仍按端點拼接。不需要則留空。",
   "settings_s3_generatefolderobject": "是否生成文件夾 Object",
   "settings_s3_generatefolderobject_desc": "S3 不存在“真正”的文件夾。如果您設置了“生成”（或用了舊版本），那麼插件會上傳 0 字節的以“/”結尾的 Object 來代表文件夾。新版本插件會默認跳過生成這種文件夾 Object。",
   "settings_s3_generatefolderobject_notgenerate": "不生成（默認）",
@@ -374,5 +374,18 @@
   "syncalgov3_checkbox_requiremultidevupdate": "我理解，我需要在所有裝置上都更新此外掛使之正常執行。",
   "syncalgov3_button_agree": "同意",
   "syncalgov3_button_disagree": "不同意",
-  "menu_check_file_stat": "檢視檔案屬性"
+  "menu_check_file_stat": "檢視檔案屬性",
+  "settings_pasteupload": "貼上媒體上傳",
+  "settings_pasteupload_enable": "啟用貼上媒體上傳",
+  "settings_pasteupload_enable_desc": "貼上媒體檔案時：儲存到庫根目錄的資源資料夾並重新命名，立即插入雲端連結 ![](URL)，後台上傳。僅支援 S3 相容儲存；與端對端加密密碼互斥；預設關閉。",
+  "settings_pasteupload_folder": "資源資料夾名稱",
+  "settings_pasteupload_folder_desc": "位於當前文稿同目錄下，用於存放貼上的媒體檔案。預設 assets。",
+  "settings_pasteupload_rename": "重新命名規則",
+  "settings_pasteupload_rename_desc": "貼上的媒體檔案落盤時使用的檔案名稱規則。預設時間戳（格式 YYYYMMDDHHmmssSSS）。",
+  "settings_pasteupload_rename_timestamp": "時間戳（預設）",
+  "settings_pasteupload_rename_original": "保留原始檔名",
+  "settings_pasteupload_rename_original_random": "原始檔名+短隨機碼",
+  "pasteupload_failed": "貼上媒體上傳失敗，已保留本地檔案",
+  "pasteupload_queue_unfinished": "貼上媒體上傳：插件卸載時仍有未完成的上傳任務，檔案已保留在本機",
+  "settings_s3_endpoint_desc": "公開的 S3 服務位址，例如 <code>https://s3.example.com</code>。簽名按此位址計算，貼上媒體的公開連結也以它為基底。"
 }

@@ -188,7 +188,7 @@
   "settings_s3_urlstyle": "S3 URL style",
   "settings_s3_urlstyle_desc": "Whether to force path-style URLs for S3 objects (e.g., https://s3.amazonaws.com/*/ instead of https://*.s3.amazonaws.com/).",
   "settings_s3_reverse_proxy_no_sign_url": "S3 Reverse Proxy (No Sign) Url (experimental)",
-  "settings_s3_reverse_proxy_no_sign_url_desc": "S3 reverse proxy url without signature. This is useful if you use a revers proxy but do not change the original credential signature. No http(s):// prefix. Leave it blank if you don't know what it is.",
+  "settings_s3_reverse_proxy_no_sign_url_desc": "Alternate connection address of the same S3 (e.g. a Tailscale IP:port), with optional http(s):// prefix (a bare host reuses the endpoint protocol). Both signing and connection use this address; public links are still built from the endpoint. Leave blank if not needed.",
   "settings_s3_generatefolderobject": "Generate Folder Object Or Not",
   "settings_s3_generatefolderobject_desc": "S3 doesn't have \"real\" folder. If you set \"Generate\" here (or use old version), the plugin will upload a zero-byte object ending with \"/\" to represent the folder. In the new version, the plugin skips generating folder object by default.",
   "settings_s3_generatefolderobject_notgenerate": "Not generate (default)",
@@ -374,5 +374,18 @@
   "syncalgov3_checkbox_requiremultidevupdate": "I understand I need to update the plugin ACROSS ALL DEVICES to make them work properly.",
   "syncalgov3_button_agree": "Agree",
   "syncalgov3_button_disagree": "Do Not Agree",
-  "menu_check_file_stat": "Check file stats"
+  "menu_check_file_stat": "Check file stats",
+  "settings_pasteupload": "Paste Media Upload",
+  "settings_pasteupload_enable": "Enable paste media upload",
+  "settings_pasteupload_enable_desc": "When pasting media files: save to the vault-root asset folder with a new name, insert the final cloud link ![](URL) immediately, and upload in the background. S3-compatible storage only; mutually exclusive with the E2E encryption password; off by default.",
+  "settings_pasteupload_folder": "Asset folder name",
+  "settings_pasteupload_folder_desc": "The folder (next to the current note) for pasted media files. Default: assets.",
+  "settings_pasteupload_rename": "Rename rule",
+  "settings_pasteupload_rename_desc": "The filename rule for pasted media files. Default: timestamp (format YYYYMMDDHHmmssSSS).",
+  "settings_pasteupload_rename_timestamp": "Timestamp (default)",
+  "settings_pasteupload_rename_original": "Keep original name",
+  "settings_pasteupload_rename_original_random": "Original name + short random",
+  "pasteupload_failed": "Paste media upload failed, local file kept",
+  "pasteupload_queue_unfinished": "Paste media upload: plugin unloaded with unfinished upload tasks, files kept locally",
+  "settings_s3_endpoint_desc": "Public S3 endpoint, e.g. <code>https://s3.example.com</code>. Credentials are signed against this host, and public links for pasted media are built from it."
 }
